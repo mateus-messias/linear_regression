@@ -1,6 +1,7 @@
 import geopandas as gpd
 import numpy as np
 import pandas as pd
+import pydeck as pdk
 import streamlit as st
 
 from joblib import load
@@ -28,9 +29,6 @@ modelo = carregar_modelo()
 
 st.title("Previsão de Preços de Imóveis")
 
-condados = list(gdf_geo['name'].sort_values())
-selecionar_condado = st.selectbox('Condado', condados)
-
 # longitude = st.number_input('Longitude', value=-122.33)
 # latitude = st.number_input('Latitude', value=37.88)
 # total_bedrooms = st.number_input('Total de Quartos', value=100)
@@ -42,47 +40,71 @@ selecionar_condado = st.selectbox('Condado', condados)
 # bedrooms_per_room = st.number_input('Quartos por Cômodo', value=2)
 # population_per_household = st.number_input('População por Domicílio', value=2)
 
+condados = list(gdf_geo['name'].sort_values())
 
-longitude = gdf_geo.query('name == @selecionar_condado')['longitude'].values
-latitude = gdf_geo.query('name == @selecionar_condado')['latitude'].values
+coluna1, coluna2 = st.columns(2)
 
-housing_median_age = st.number_input('Idade do Imóvel', value=10, min_value=1, max_value=50)
-total_rooms = gdf_geo.query('name == @selecionar_condado')['total_rooms'].values
-total_bedrooms = gdf_geo.query('name == @selecionar_condado')['total_bedrooms'].values
-population = gdf_geo.query('name == @selecionar_condado')['population'].values
-households = gdf_geo.query('name == @selecionar_condado')['households'].values
+with coluna1:
 
-median_income = st.slider('Renda Média (US$)', 5.0, 150.0, 45.0, 5.0)
+    selecionar_condado = st.selectbox('Condado', condados)
 
-ocean_proximity = gdf_geo.query('name == @selecionar_condado')['ocean_proximity'].values
+    longitude = gdf_geo.query('name == @selecionar_condado')['longitude'].values
+    latitude = gdf_geo.query('name == @selecionar_condado')['latitude'].values
 
-bins_income = [0, 1.5, 3, 4.5, 6, np.inf]
-median_income_cat = np.digitize(median_income /10, bins=bins_income)
+    housing_median_age = st.number_input('Idade do Imóvel', value=10, min_value=1, max_value=50)
+    total_rooms = gdf_geo.query('name == @selecionar_condado')['total_rooms'].values
+    total_bedrooms = gdf_geo.query('name == @selecionar_condado')['total_bedrooms'].values
+    population = gdf_geo.query('name == @selecionar_condado')['population'].values
+    households = gdf_geo.query('name == @selecionar_condado')['households'].values
 
-rooms_per_household = gdf_geo.query('name == @selecionar_condado')['rooms_per_household'].values
-bedrooms_per_room = gdf_geo.query('name == @selecionar_condado')['bedrooms_per_room'].values
-population_per_household = gdf_geo.query('name == @selecionar_condado')['population_per_household'].values
+    median_income = st.slider('Renda Média (US$)', 5.0, 150.0, 45.0, 5.0)
 
-entrada_modelo = {
-    'longitude': longitude,
-    'latitude': latitude,
-    'housing_median_age': housing_median_age,
-    'total_rooms': total_rooms,
-    'total_bedrooms': total_bedrooms,
-    'population': population,
-    'households': households,
-    'median_income': median_income /10,
-    'ocean_proximity': ocean_proximity,
-    'median_income_cat': median_income_cat,
-    'rooms_per_household': rooms_per_household,
-    'bedrooms_per_room': bedrooms_per_room,
-    'population_per_household': population_per_household,
-}
+    ocean_proximity = gdf_geo.query('name == @selecionar_condado')['ocean_proximity'].values
 
-df_entrada_modelo = pd.DataFrame(entrada_modelo, index=[0])
+    bins_income = [0, 1.5, 3, 4.5, 6, np.inf]
+    median_income_cat = np.digitize(median_income /10, bins=bins_income)
 
-botao_previsao = st.button('Prever Preço')
+    rooms_per_household = gdf_geo.query('name == @selecionar_condado')['rooms_per_household'].values
+    bedrooms_per_room = gdf_geo.query('name == @selecionar_condado')['bedrooms_per_room'].values
+    population_per_household = gdf_geo.query('name == @selecionar_condado')['population_per_household'].values
 
-if botao_previsao:
-    preco = modelo.predict(df_entrada_modelo)
-    st.write(f'Preço Previsto US$ {preco[0][0]:.2f}')
+    entrada_modelo = {
+        'longitude': longitude,
+        'latitude': latitude,
+        'housing_median_age': housing_median_age,
+        'total_rooms': total_rooms,
+        'total_bedrooms': total_bedrooms,
+        'population': population,
+        'households': households,
+        'median_income': median_income /10,
+        'ocean_proximity': ocean_proximity,
+        'median_income_cat': median_income_cat,
+        'rooms_per_household': rooms_per_household,
+        'bedrooms_per_room': bedrooms_per_room,
+        'population_per_household': population_per_household,
+    }
+
+    df_entrada_modelo = pd.DataFrame(entrada_modelo, index=[0])
+
+    botao_previsao = st.button('Prever Preço')
+
+    if botao_previsao:
+        preco = modelo.predict(df_entrada_modelo)
+        st.write(f'Preço Previsto US$ {preco[0][0]:,.2f}')
+
+with coluna2:
+    view_state = pdk.ViewState(
+        latitude=float(latitude), #para evitar erro no formato "float64"
+        longitude=float(longitude),
+        zoom=5,
+        min_zoom=5,
+        max_zoom=15,
+    )
+
+    mapa = pdk.Deck(
+        initial_view_state=view_state,
+        map_style="light",
+    )
+
+    st.pydeck_chart(mapa)
+
