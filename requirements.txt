@@ -1,3 +1,5 @@
+gdal==3.6.4
+
 # Core
 streamlit==1.37.1
 pandas==2.2.2
