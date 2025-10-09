@@ -2,4 +2,3 @@ gdal-bin
 libgdal-dev
 python3-gdal
 libspatialindex-dev
-

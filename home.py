@@ -5,6 +5,9 @@ import pydeck as pdk
 import shapely
 import streamlit as st
 
+import sys, os
+sys.path.append(os.path.join(os.path.dirname(__file__), "notebooks", "src"))
+
 from joblib import load
 from notebooks.src.config import DADOS_GEO_MEDIAN, DADOS_LIMPOS, MODELO_FINAL
 
