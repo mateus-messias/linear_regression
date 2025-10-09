@@ -1,0 +1,56 @@
+# Core
+streamlit==1.37.1
+pandas==2.2.2
+numpy==2.1.0
+scikit-learn==1.5.1
+scipy==1.14.0
+
+# Geospatial
+geopandas==1.0.1
+shapely==2.0.6
+fiona==1.9.5
+pyproj==3.6.1
+rtree==1.2.0
+
+# Visualization
+matplotlib==3.9.2
+seaborn==0.13.2
+altair==5.4.0
+pydeck==0.9.1
+
+# Data handling
+joblib==1.4.2
+python-dateutil==2.9.0
+pytz==2024.1
+
+# Web and utilities
+requests==2.32.3
+urllib3==2.2.2
+tenacity==8.5.0
+watchdog==4.0.2
+protobuf==5.27.3
+
+# Git support
+gitpython==3.1.43
+
+# Streamlit-related tools
+blinker==1.8.2
+cachetools==5.5.0
+click==8.1.7
+attrs==24.2.0
+toml==0.10.2
+rich==13.7.1
+
+# JSON Schema and validation
+jsonschema==4.23.0
+jsonschema-specifications==2023.12.1
+referencing==0.35.1
+rpds-py==0.20.0
+
+# Markdown rendering
+markdown-it-py==3.0.0
+mdurl==0.1.2
+
+# Optional
+narwhals==1.5.4
+smmap==5.0.1
